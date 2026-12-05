@@ -23,15 +23,32 @@ alias -r ghead="git rev-parse HEAD"
 
 alias -r now="date -u +%Y%m%dZ%H%M%S"
 
-if which terraform >/dev/null; then
-    alias -r tf="terraform"
-    alias -r tfw="terraform workspace"
-    alias -r tff="terraform fmt"
-    alias -r tffr="tff -recursive"
-    alias -r tfp="terraform plan"
-    alias -r tfa="terraform apply"
-fi
+function set_tf_alias {
+    if [[ -z "$1" ]]; then
+        echo "Usage: set_tf_alias [terraform,tofu]"
+        return 1
+    fi
 
+    local binary="$1"
+
+    if ! which $binary >/dev/null; then
+        echo "$binary is not installed. Aliases not set"
+        return 1
+    fi
+
+    alias -r tf="$binary"
+    alias -r tfw="$binary workspace"
+    alias -r tff="$binary fmt"
+    alias -r tffr="tff -recursive"
+    alias -r tfp="$binary plan"
+    alias -r tfa="$binary apply"
+}
+
+if which tofu >/dev/null; then
+    set_tf_alias tofu
+elif which terraform >/dev/null; then
+    set_tf_alias terraform
+fi
 
 alias -r newpy="cp ~/git/template.py"
 
@@ -47,7 +64,7 @@ alias new_error='echo "ER$(head /dev/urandom | base64 | tr -d / | tr -d + | tr "
 
 alias update_zoom='sudo true && wget -O /tmp/zoom.deb https://zoom.us/client/latest/zoom_amd64.deb && sudo dpkg -i /tmp/zoom.deb; rm -f /tmp/zoom.deb'
 
-function make_gif () {
+function make_gif {
     ffmpeg -y -i $1 -vf palettegen /tmp/make_gif_pallete.png
     ffmpeg -y -i $1 -i /tmp/make_gif_pallete.png -filter_complex paletteuse -r 10 ~/Videos/giffed.`date +%Y-%m-%d`.gif
 }
